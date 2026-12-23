@@ -55,11 +55,12 @@ Each pair of characters holds 13 or 14 bits. For long inputs, the output is betw
 | `Z85P`: `str` form of a valid output | `ValueError` | no error, correct data |
 | `Z85P`: `str` with a character outside the alphabet after the first character | `ValueError` | `ValueError` or `KeyError` |
 | `Z85P`: `bytes` with a character outside the alphabet after the first byte | no error, wrong data | `KeyError` |
-| `Z85P`: wrong length other than zero, or a first byte above 4 | no error, `b''` | `ValueError` |
+| `Z85P`: `bytes` with a wrong length other than zero, or with a first byte above 4 | no error, `b''` | `ValueError` |
+| `Z85P`: `str` of alphabet characters only, not empty | no error, `b''` | `ValueError` |
 | `Z85P`: empty input | no error, `b''` | no error, `b''` |
-| `Z85B` and `Z85P`: five valid characters with a value above 4294967295, such as `#####` | no error, wrong data | `struct.error` |
+| `Z85B`, and `Z85P` as `bytes`: a group of five valid characters with a value above 4294967295, such as `#####` | no error, wrong data | `struct.error` |
 
-The first byte of `Z85P` output is not in the alphabet. With the C library, `Z85P.decode` thus takes the output only as `bytes`, and a `str` form raises `ValueError`.
+The first byte of `Z85P` output is not in the alphabet. With the C library, `Z85P.decode` raises `ValueError` for a `str` that has a character outside the alphabet in any position, the first one included. It thus takes the output only as `bytes`.
 
 Check untrusted input yourself before you give it to a decoder. See [issue 31](https://github.com/JarbasHiveMind/z85base91/issues/31).
 
