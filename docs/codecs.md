@@ -52,10 +52,12 @@ Each pair of characters holds 13 or 14 bits. For long inputs, the output is betw
 | `B91`: a zero byte or zero character | no error, the input ends there | `ValueError` |
 | `Z85B`: `str` with a character outside the alphabet | `ValueError` | removes whitespace, then `ValueError` |
 | `Z85B`: `bytes` with a character outside the alphabet | no error, `b''` or wrong data | removes whitespace, then `ValueError` |
-| `Z85P`: `str` with a character outside the alphabet | `ValueError` | `ValueError` or `KeyError` |
+| `Z85P`: `str` form of a valid output | `ValueError` | no error, correct data |
+| `Z85P`: `str` with a character outside the alphabet after the first character | `ValueError` | `ValueError` or `KeyError` |
 | `Z85P`: `bytes` with a character outside the alphabet after the first byte | no error, wrong data | `KeyError` |
 | `Z85P`: wrong length other than zero, or a first byte above 4 | no error, `b''` | `ValueError` |
 | `Z85P`: empty input | no error, `b''` | no error, `b''` |
+| `Z85B` and `Z85P`: five valid characters with a value above 4294967295, such as `#####` | no error, wrong data | `struct.error` |
 
 The first byte of `Z85P` output is not in the alphabet. With the C library, `Z85P.decode` thus takes the output only as `bytes`, and a `str` form raises `ValueError`.
 

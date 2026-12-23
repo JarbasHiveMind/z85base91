@@ -1,8 +1,8 @@
 # AGENTS.md for `z85base91`
 
 A library of three binary-to-text codecs: Base91, Z85B and Z85P. Each has a C
-library for each architecture and a Python version. hivemind-websocket-client
-uses it. User docs start at `docs/index.md`.
+library for `x86_64`, `i386` and `aarch64`, and a Python version.
+hivemind-websocket-client uses it. User docs start at `docs/index.md`.
 
 ## Map
 

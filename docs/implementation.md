@@ -27,7 +27,7 @@ from z85base91 import B91
 print("C" if hasattr(B91, "lib") else "Python")
 ```
 
-The two versions give the same output for the same input. They differ on bad input, as [Codecs](codecs.md#errors) shows.
+The two versions give the same `encode` output for the same input. Their `decode` calls differ on bad input and on the `str` form of `Z85P` output, as [Codecs](codecs.md#errors) shows.
 
 Releases 0.0.4 to 0.0.6a8 have another `B91` alphabet in the `aarch64` and `i386` libraries. A peer with release 0.0.7a1 or later cannot decode all of that output. `hivemind-bus-client` accepts release 0.0.5, so install this package with `--prerelease=allow`.
 
