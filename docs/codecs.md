@@ -34,7 +34,7 @@ Each class has `encode` and `decode`. Both take the data as the first argument. 
 
 The alphabet does not have the space, `-`, `'` or the backslash. It contains `"`, so a JSON string escapes it.
 
-Each pair of characters holds 13 or 14 bits. For long inputs, the output is between about 1.14 and 1.23 times the input. An input of zero bytes gives 1.14, and random bytes give about 1.23.
+Each pair of characters holds 13 or 14 bits. For long inputs, the output is between about 1.14 and 1.23 times the input. An input where every byte has the value 0 gives about 1.14, and random bytes give about 1.23.
 
 ## Z85B
 
@@ -54,7 +54,8 @@ Each pair of characters holds 13 or 14 bits. For long inputs, the output is betw
 | `Z85B`: `bytes` with a character outside the alphabet | no error, `b''` or wrong data | removes whitespace, then `ValueError` |
 | `Z85P`: `str` with a character outside the alphabet | `ValueError` | `ValueError` or `KeyError` |
 | `Z85P`: `bytes` with a character outside the alphabet after the first byte | no error, wrong data | `KeyError` |
-| `Z85P`: wrong length, or a first byte above 4 | no error, `b''` | `ValueError` |
+| `Z85P`: wrong length other than zero, or a first byte above 4 | no error, `b''` | `ValueError` |
+| `Z85P`: empty input | no error, `b''` | no error, `b''` |
 
 The first byte of `Z85P` output is not in the alphabet. With the C library, `Z85P.decode` thus takes the output only as `bytes`, and a `str` form raises `ValueError`.
 

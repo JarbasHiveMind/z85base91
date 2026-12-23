@@ -33,11 +33,11 @@ Releases 0.0.4 to 0.0.6a8 have another `B91` alphabet in the `aarch64` and `i386
 
 ## Speed and memory
 
-With the C library, only `B91.decode` gains much speed. It gives its input to C as it is. Every other call first builds a `ctypes` array from the input, one element for each byte. `Z85B.encode` and `Z85P.encode` can be slower than the Python code. Choose a codec for its output length or format, not for its speed.
+With the C library, `B91.decode` gives its input bytes to C as they are. Every other call first builds a `ctypes` array from the input, one element for each byte. That step takes part of the time that the C code saves. Choose a codec for its output length or format, not for its speed.
 
 The C paths of `B91` and `Z85P` do not free the result buffers that C allocates. A long-running process grows with each call ([issue 32](https://github.com/JarbasHiveMind/z85base91/issues/32)).
 
-The script `z85base91/bench.py` takes its Python codecs from `hivemind_bus_client.encodings`. `hivemind-bus-client` 1.0.0a1 and later do not have that module, so the script stops at import. Release 0.4.4 has the module, but it gives back the classes of this package. The script then cannot compare C with Python ([issue 33](https://github.com/JarbasHiveMind/z85base91/issues/33)).
+The script `z85base91/bench.py` takes its Python codecs from `hivemind_bus_client.encodings`. `hivemind-bus-client` 0.6.0a1 and later do not have that module, so the script stops at import. Release 0.4.4 has the module, but it gives back the classes of this package. The script then cannot compare C with Python ([issue 33](https://github.com/JarbasHiveMind/z85base91/issues/33)).
 
 ## Build the C libraries
 
