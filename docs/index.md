@@ -23,14 +23,14 @@ from z85base91 import B91, Z85B, Z85P
 data = b"Hello, World!"
 for codec in (B91, Z85B, Z85P):
     encoded = codec.encode(data)
-    print(codec.__name__, encoded)
     assert codec.decode(encoded) == data
+    print(codec.__name__, "round trip ok")
 ```
 
 ```text
-B91 b'>OwJh>}AQ;r@@Y?F'
-Z85B b'NV0&yj5f0s8pDnwx0'
-Z85P b'\x03nm=QNz.92jz/PV8aPIGx'
+B91 round trip ok
+Z85B round trip ok
+Z85P round trip ok
 ```
 
 ## Which codec

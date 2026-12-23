@@ -14,28 +14,27 @@ This page gives the format of each codec and what its calls accept and raise.
 ```python
 from z85base91 import B91, Z85B, Z85P
 
-print(B91.encode(b"test"), B91.encode("test"))
-print(B91.encode(b"\x00\x01\x02"))
-print(Z85B.encode(b"Hello"))
-print(Z85P.encode(b"A"))
-print(Z85P.encode(b"ABCD"))
+assert B91.encode("test") == B91.encode(b"test")
+assert B91.decode(">OwJh>Io0Tv!lE") == b"Hello World"
+assert len(Z85B.encode(b"Hello")) == 7    # 5 bytes + 2
+assert Z85P.encode(b"") == b"\x00"
+assert Z85P.encode(b"A")[0] == 3          # 3 padding bytes
+assert len(Z85P.encode(b"ABCD")) == 6     # 1 + 5
 ```
 
-```text
-b'fPNKd' b'fPNKd'
-b':CQA'
-b'NV0&yq1'
-b'\x03k(Z(+'
-b'\x00k%^}b'
-```
-
-Each class has `encode(data)` and `decode(encoded_data)`. Both accept `bytes` or `str` and return `bytes`. `encode` turns a `str` into UTF-8 first.
+Each class has `encode` and `decode`. Both take the data as the first argument. They accept `bytes` or `str` and return `bytes`. `encode` turns a `str` into UTF-8 first.
 
 ## Base91
 
-`B91` uses 91 printable ASCII characters: `A`-`Z`, `a`-`z`, `0`-`9` and ``!#$%&()*+,./:;<=>?@[]^_`{|}~"``. It does not use the space, `-`, `'` or the backslash. The alphabet contains `"`, so a JSON string escapes it.
+`B91` uses 91 printable ASCII characters. They are `A`-`Z`, `a`-`z`, `0`-`9` and these symbols:
 
-Each pair of characters holds 13 or 14 bits. The output is between about 1.14 times the input (all zero bytes) and 1.23 times (random bytes).
+```text
+!#$%&()*+,./:;<=>?@[]^_`{|}~"
+```
+
+The alphabet does not have the space, `-`, `'` or the backslash. It contains `"`, so a JSON string escapes it.
+
+Each pair of characters holds 13 or 14 bits. For long inputs, the output is between about 1.14 and 1.23 times the input. An input of zero bytes gives 1.14, and random bytes give about 1.23.
 
 ## Z85B
 
@@ -47,17 +46,29 @@ Each pair of characters holds 13 or 14 bits. The output is between about 1.14 ti
 
 ## Errors
 
-| Input to `decode` | `B91` | `Z85B` and `Z85P` with the C library |
+| Input to `decode` | C library | Python version |
 | :--- | :--- | :--- |
-| `str` with a character outside the alphabet | `ValueError` | `ValueError` |
-| `bytes` with a character outside the alphabet | `ValueError`, but a zero byte ends the input silently | no error, wrong data |
-| `str` form of `Z85P` output | | `ValueError` |
+| `B91`: a character outside the alphabet | `ValueError` | `ValueError` |
+| `B91`: a zero byte or zero character | no error, the input ends there | `ValueError` |
+| `Z85B`: `str` with a character outside the alphabet | `ValueError` | removes whitespace, then `ValueError` |
+| `Z85B`: `bytes` with a character outside the alphabet | no error, `b''` or wrong data | removes whitespace, then `ValueError` |
+| `Z85P`: `str` with a character outside the alphabet | `ValueError` | `ValueError` or `KeyError` |
+| `Z85P`: `bytes` with a character outside the alphabet after the first byte | no error, wrong data | `KeyError` |
+| `Z85P`: wrong length, or a first byte above 4 | no error, `b''` | `ValueError` |
 
-Check `bytes` input yourself before you give it to a Z85 decoder. See [issue 31](https://github.com/JarbasHiveMind/z85base91/issues/31). `Z85P.decode` needs the `bytes` form of its output.
+The first byte of `Z85P` output is not in the alphabet. With the C library, `Z85P.decode` thus takes the output only as `bytes`, and a `str` form raises `ValueError`.
+
+Check untrusted input yourself before you give it to a decoder. See [issue 31](https://github.com/JarbasHiveMind/z85base91/issues/31).
 
 ## HiveMind
 
-[hivemind-websocket-client](https://github.com/JarbasHiveMind/hivemind-websocket-client) uses these codecs for the `JSON-B91`, `JSON-Z85B` and `JSON-Z85P` encodings of messages encrypted with a `crypto_key`. A protocol v3 (Noise) session sends binary frames and uses none of them.
+The `hivemind-bus-client` package ([hivemind-websocket-client](https://github.com/JarbasHiveMind/hivemind-websocket-client)) depends on this package. It uses the codecs for the `JSON-B91`, `JSON-Z85B` and `JSON-Z85P` encodings of messages that a `crypto_key` encrypts. A protocol v3 (Noise) session sends binary frames and uses none of them.
+
+## Origin
+
+The codecs come from the `encodings` module of hivemind-websocket-client.
+
+The Python `Z85B` code in `z85base91/z85b.py` is a derivative work of [a gist](https://gist.github.com/minrk/6357188?permalink_comment_id=2366506#gistcomment-2366506). Brian Granger and Min Ragan-Kelley hold its copyright. Its terms are those of the New BSD License.
 
 ---
 [Home](index.md) · [Implementation →](implementation.md)

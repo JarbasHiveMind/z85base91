@@ -7,13 +7,15 @@ verify: XDG_DATA_HOME=$(mktemp -d) XDG_CONFIG_HOME=$(mktemp -d) python3 -c 'impo
 see: docs/index.md
 -->
 
-Encode bytes as Base91, Z85B or Z85P. For long inputs, each output is shorter than Base64 output. The codecs run in C where a library for the machine is in the package, and in Python elsewhere.
+Encode bytes as Base91, Z85B or Z85P. For long inputs, each output is shorter than Base64 output. The codecs run in C on Linux on `x86_64`, `i386` and `aarch64`. They run in Python on other systems, 32-bit ARM included.
 
 ## Install
 
 ```bash
 uv pip install --prerelease=allow z85base91
 ```
+
+Release 0.0.5 has another `B91` alphabet in its `aarch64` and `i386` libraries. An install without `--prerelease=allow` can select it. Releases from 0.0.7a1 use one alphabet on every machine.
 
 The package needs Python 3.10 or later and has no dependencies.
 
@@ -25,14 +27,14 @@ from z85base91 import B91, Z85B, Z85P
 data = b"Hello, World!"
 for codec in (B91, Z85B, Z85P):
     encoded = codec.encode(data)
-    print(codec.__name__, encoded)
     assert codec.decode(encoded) == data
+    print(codec.__name__, "round trip ok")
 ```
 
 ```text
-B91 b'>OwJh>}AQ;r@@Y?F'
-Z85B b'NV0&yj5f0s8pDnwx0'
-Z85P b'\x03nm=QNz.92jz/PV8aPIGx'
+B91 round trip ok
+Z85B round trip ok
+Z85P round trip ok
 ```
 
 The output of `Z85P` starts with a byte that is not printable. Read [Codecs](docs/codecs.md) before you choose one.
@@ -44,7 +46,8 @@ The output of `Z85P` starts with a byte that is not printable. Read [Codecs](doc
 | [Overview](docs/index.md) | Which codec to use |
 | [Codecs](docs/codecs.md) | Alphabets, formats, output length, calls and errors |
 | [Implementation](docs/implementation.md) | C libraries, Python fallback, build, tests and limits |
+| [HiveMind community docs: Microcontrollers](https://jarbashivemind.github.io/HiveMind-community-docs/satellites/microcontrollers/) | The MicroPython client, which can use this package on CPython |
 
 ## License
 
-Apache 2.0.
+Apache 2.0. `z85base91/z85b.py` also carries the [New BSD License notice](docs/codecs.md#origin) of its source.

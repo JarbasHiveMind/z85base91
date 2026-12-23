@@ -11,7 +11,7 @@ This page is for a person who deploys or changes the library.
 
 ## C libraries and fallback
 
-At import, each class loads its shared library with `ctypes`. The package has libraries for `x86_64`, `i386` (also `i686`) and `aarch64`, built for Linux. When a library does not load, the class is the Python version, and the import logs a warning:
+At import, each class loads its shared library with `ctypes`. The package has libraries for `x86_64`, `i386` (also `i686`) and `aarch64`, built for Linux. It has no library for 32-bit ARM, macOS or Windows. When a library does not load, the class is the Python version, and the import logs a warning:
 
 ```text
 Z85P C library not available: ... Falling back to pure Python implementation.
@@ -27,19 +27,21 @@ from z85base91 import B91
 print("C" if hasattr(B91, "lib") else "Python")
 ```
 
-The two versions give the same output for the same input. They differ on bad input.
+The two versions give the same output for the same input. They differ on bad input, as [Codecs](codecs.md#errors) shows.
+
+Releases 0.0.4 to 0.0.6a8 have another `B91` alphabet in the `aarch64` and `i386` libraries. A peer with release 0.0.7a1 or later cannot decode all of that output. `hivemind-bus-client` accepts release 0.0.5, so install this package with `--prerelease=allow`.
 
 ## Speed and memory
 
-With the C library, `B91.decode` is much faster than the Python code. The other calls gain less. `base64` from the standard library is much faster than all of these codecs, so do not choose them for speed.
+With the C library, only `B91.decode` gains much speed. It gives its input to C as it is. Every other call first builds a `ctypes` array from the input, one element for each byte. `Z85B.encode` and `Z85P.encode` can be slower than the Python code. Choose a codec for its output length or format, not for its speed.
 
-The C paths of `B91` and `Z85P` do not free their buffers. A long-running process grows with each call ([issue 32](https://github.com/JarbasHiveMind/z85base91/issues/32)).
+The C paths of `B91` and `Z85P` do not free the result buffers that C allocates. A long-running process grows with each call ([issue 32](https://github.com/JarbasHiveMind/z85base91/issues/32)).
 
-The benchmark script `z85base91/bench.py` does not run ([issue 33](https://github.com/JarbasHiveMind/z85base91/issues/33)).
+The script `z85base91/bench.py` takes its Python codecs from `hivemind_bus_client.encodings`. `hivemind-bus-client` 1.0.0a1 and later do not have that module, so the script stops at import. Release 0.4.4 has the module, but it gives back the classes of this package. The script then cannot compare C with Python ([issue 33](https://github.com/JarbasHiveMind/z85base91/issues/33)).
 
 ## Build the C libraries
 
-The sources are `src/b91.c`, `src/z85b.c` and `src/z85p.c`. The package holds the built `.so` files, so an install compiles nothing. `src/compile.sh` builds them with `gcc` and cross compilers. Run it in `src/` and copy the Linux libraries for the three architectures into `z85base91/`.
+The sources are `src/b91.c`, `src/z85b.c` and `src/z85p.c`. The package holds the built `.so` files, so an install compiles nothing. `src/compile.sh` builds them with `gcc` and cross compilers. Run it in `src/` and copy the Linux libraries for the three architectures into `z85base91/`. The script also has `armhf`, Windows and macOS build commands. The package does not load those files.
 
 ## Tests
 
@@ -51,7 +53,7 @@ uv pip install --python .venv/bin/python -e ".[test]"
 .venv/bin/python -m pytest test -q
 ```
 
-One test reads each committed Base91 library and checks that it has the alphabet of `src/b91.c`. Another compares the loaded C library with the Python code.
+One test reads each committed Base91 library and checks that it has the alphabet of `src/b91.c`. Another compares the loaded Base91 C library with the Python code.
 
 ---
 [← Codecs](codecs.md) · [Home](index.md)

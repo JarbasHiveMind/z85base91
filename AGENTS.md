@@ -1,4 +1,4 @@
-# AGENTS.md — `z85base91`
+# AGENTS.md for `z85base91`
 
 A library of three binary-to-text codecs: Base91, Z85B and Z85P. Each has a C
 library for each architecture and a Python version. hivemind-websocket-client
@@ -12,6 +12,8 @@ uses it. User docs start at `docs/index.md`.
 - `src/`: C sources and `compile.sh`.
 - `test/`: the tests. Do not make a second test folder.
 - `z85base91/version.py`: written by the release workflow. Do not edit.
+- `z85base91/bench.py`: a benchmark script. It needs modules that are not
+  dependencies of this package.
 
 ## Set up and test
 
@@ -23,8 +25,8 @@ uv pip install --python .venv/bin/python -e ".[test]"
 
 ## Rules
 
-- The output is a wire format. The same input gives the same output in each
-  release, and the C and Python versions give identical bytes. A different
+- The output is a wire format. Keep the output for a given input the same in
+  each release. The C and Python versions must give identical bytes. A different
   format needs a different codec name.
 - A change to `src/*.c` needs new `.so` files for all three architectures. A
   build must not overwrite them by accident.
